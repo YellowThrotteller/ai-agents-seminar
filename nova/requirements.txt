@@ -1,0 +1,32 @@
+# Nova: works on macOS, Windows and Linux with Python 3.10 to 3.12. Install with:  python install.py
+# Brain:  Ollama (https://ollama.com) installed separately, then the models install.py pulls.
+ollama==0.6.5
+# Voice (Kokoro, Apache-2.0) and audio in/out
+kokoro==0.9.4
+soundfile==0.14.0
+sounddevice==0.5.6
+numpy>=2.0
+# Ears: voice activity detection + speech-to-text
+silero-vad==6.3
+mlx-whisper==0.4.3 ; sys_platform == "darwin" and platform_machine == "arm64"
+faster-whisper>=1.1 ; sys_platform != "darwin" or platform_machine != "arm64"
+# Stage server
+fastapi==0.168.0
+uvicorn==0.56.0
+qrcode==8.2
+fpdf2==2.9.0                  # attendees' answers PDF (open source)
+fonttools>=4.50               # fpdf2 font check
+# Web search and the AI-agent library
+ddgs==9.16.1
+# Personal assistant
+keyring>=25
+dateparser>=1.2
+icalendar>=6
+recurring-ical-events>=3
+markdown>=3.6
+# Windows volume control
+pycaw>=20240210 ; sys_platform == "win32"
+comtypes>=1.4 ; sys_platform == "win32"
+# Demo programs shown on screen (examples/)
+mcp>=2.0
+openai-agents>=0.4

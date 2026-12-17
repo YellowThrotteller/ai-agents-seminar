@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ask Nova</title>
+<style>
+  :root{--bg:#05070d;--card:#0e1522;--fg:#eef2f8;--muted:#8c97a8;--accent:#2fd4c4;--line:#22304a;color-scheme:dark}
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  [hidden]{display:none!important}
+  body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;
+    padding:28px max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
+  main{max-width:520px;margin:0 auto;display:grid;gap:18px}
+  h1{margin:0;font-size:28px;font-weight:600}
+  p{margin:0;color:var(--muted)}
+  label{display:grid;gap:6px;font-size:15px;color:var(--muted)}
+  input,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;width:100%}
+  textarea{min-height:120px;resize:vertical}
+  input:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+  button{font:600 18px system-ui;background:var(--accent);color:#04201d;border:0;border-radius:10px;padding:14px;cursor:pointer}
+  button:disabled{opacity:.5}
+  .msg{min-height:1.5em;font-size:15px}
+  .ok{color:var(--accent)} .err{color:#ff8a8a}
+  .live{display:none;background:linear-gradient(160deg,#10314a,#0e1522);border:1px solid var(--accent);border-radius:16px;padding:20px;gap:14px}
+  .live.on{display:grid}
+  .live .tag{font:600 12px system-ui;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+  .live h2{margin:0;font-size:24px;line-height:1.3}
+  .opts{display:grid;gap:10px}
+  .opts button{background:#0b1220;color:var(--fg);border:1px solid var(--line);text-align:left;font:600 19px system-ui;padding:16px 18px}
+  .opts button.picked{background:var(--accent);color:#04201d;border-color:var(--accent)}
+  .cardsec{display:none;gap:14px;background:linear-gradient(160deg,#1c1a4a,#0e1522);border:1px solid #6d63ff;border-radius:16px;padding:20px}
+  .cardsec.on{display:grid}
+  .cardsec .tag{font:600 12px system-ui;letter-spacing:.16em;text-transform:uppercase;color:#a59eff}
+  .cardsec h2{margin:0;font-size:24px}
+  .skills{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+  .cc{display:grid;gap:10px}
+  .cc h3{margin:0;font-size:22px;line-height:1.25;color:#c9c4ff}
+  .cc .k{font:600 11px system-ui;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-top:4px}
+  .cc .v{color:var(--fg);font-size:16px}
+  .bar{height:10px;border-radius:99px;background:#0b1220;overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#6d63ff,var(--accent));border-radius:99px;transition:width 1.2s ease}
+  .links{display:flex;flex-wrap:wrap;gap:8px}
+  .links a{color:var(--accent);border:1px solid var(--line);border-radius:999px;padding:6px 12px;text-decoration:none;font-size:15px}
+  .ghost{background:transparent;color:#c9c4ff;border:1px solid #6d63ff;font-size:16px;padding:10px}
+  .notes{display:grid;gap:12px;border-top:1px solid var(--line);padding-top:22px;margin-top:6px}
+  .notes h2{margin:0;font-size:22px;font-weight:600}
+  .dl{display:block;text-align:center;text-decoration:none;font:600 18px system-ui;background:transparent;color:var(--accent);
+    border:1.5px solid var(--accent);border-radius:10px;padding:13px}
+  .dl[aria-disabled="true"]{opacity:.45;pointer-events:none}
+  details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  summary{cursor:pointer;font-weight:600;list-style:none}
+  summary::-webkit-details-marker{display:none}
+  summary::before{content:"+ ";color:var(--accent)}
+  details[open] summary::before{content:"– "}
+  details p{color:var(--fg);margin-top:10px;font-size:16px}
+  details small{display:block;margin-top:8px;color:var(--muted)}
+  details small a{color:var(--accent)}
+  .orb{width:56px;height:56px;border-radius:50%;background:radial-gradient(circle,#2fd4c4 0,#2fd4c455 45%,transparent 70%)}
+</style>
+</head>
+<body>
+<main>
+  <div class="orb" aria-hidden="true"></div>
+  <section class="live" id="live" aria-live="polite">
+    <span class="tag">● Live · Nova is asking</span>
+    <h2 id="liveQ"></h2>
+    <div class="opts" id="liveOpts"></div>
+    <form id="liveForm" style="display:none;gap:10px"><label for="liveText" class="sr" style="position:absolute;left:-9999px">Your answer</label>
+      <input id="liveText" maxlength="60" placeholder="A few words" autocomplete="off"><button type="submit">Send</button></form>
+    <div class="msg" id="liveMsg" role="status"></div>
+  </section>
+  <section class="cardsec" id="cardsec" aria-live="polite">
+    <span class="tag">● Your career card</span>
+    <form id="cf" style="display:grid;gap:12px">
+      <h2>Tell the agent about you</h2>
+      <label for="cname">First name<input id="cname" maxlength="20" autocomplete="given-name" required></label>
+      <label for="crole">Dream role<input id="crole" maxlength="40" list="roles" placeholder="e.g. Data Scientist" required></label>
+      <datalist id="roles"><option value="Data Scientist"><option value="AI Agent Engineer"><option value="Machine Learning Engineer"><option value="NLP Engineer"><option value="Data Analyst"><option value="Data Engineer"><option value="Computer Vision Engineer"><option value="MLOps Engineer"><option value="AI Evaluation Engineer"><option value="AI Product Manager"><option value="Research Scientist"><option value="Business Intelligence Developer"><option value="Quantitative Analyst"></datalist>
+      <label>Your top 3 skills<div class="skills"><input id="s1" maxlength="30" placeholder="Python" aria-label="Skill 1"><input id="s2" maxlength="30" placeholder="SQL" aria-label="Skill 2"><input id="s3" maxlength="30" placeholder="Statistics" aria-label="Skill 3"></div></label>
+      <button type="submit" id="cgo">Make my card</button>
+      <div class="msg" id="cmsg" role="status"></div>
+    </form>
+    <div class="cc" id="cc" hidden></div>
+  </section>
+  <h1>Ask Nova</h1>
+  <p>Nova is the AI agent on stage. Type a question; when the speaker takes it, Nova reads it out and answers using what it can find on the web.</p>
+  <form id="f">
+    <div style="display:grid;gap:14px">
+      <label for="name">First name (optional)<input id="name" maxlength="20" autocomplete="given-name"></label>
+      <label for="q">Your question<textarea id="q" maxlength="220" required placeholder="e.g. What skills do I need for an AI engineer job?"></textarea></label>
+      <button id="go" type="submit">Send to Nova</button>
+      <div class="msg" id="msg" role="status"></div>
+    </div>
+  </form>
+  <section class="notes" aria-labelledby="notesH">
+    <h2 id="notesH">Nova's answers</h2>
+    <p id="notesInfo">Every answer Nova gives today collects here. Download them as a PDF any time; it updates as the session goes on.</p>
+    <a class="dl" id="dl" href="/notes.pdf" download aria-disabled="true">Download answers (PDF)</a>
+    <div id="notesList" style="display:grid;gap:10px"></div>
+  </section>
+  <p style="font-size:13px">Only your first name and question are kept, and only for this session. Names are never put in the answers PDF.</p>
+</main>
+<script>
+let cid = "";
+try { cid = localStorage.getItem("nova_cid") || (Math.random().toString(36).slice(2) + Date.now()); localStorage.setItem("nova_cid", cid); } catch (e) { cid = Math.random().toString(36).slice(2); }
+/* ---- live questions from Nova: appear here the moment Nova asks the room ---- */
+let liveId = 0, picked = "", notesSeen = -1, cardsOpen = null, myCard = null;
+function showCard(c) {
+  myCard = c; const el = $l("cc"); el.innerHTML = ""; el.hidden = !c; $l("cf").hidden = !!c;
+  if (!c) return;
+  const add = (tag, cls, text) => { const x = document.createElement(tag); if (cls) x.className = cls; x.textContent = text; el.append(x); return x; };
+  add("h3", "", c.headline);
+  if (c.readiness !== null) { const b = add("div", "bar", ""); const i = document.createElement("i"); i.style.width = "0"; b.append(i); setTimeout(() => i.style.width = c.readiness + "%", 60);
+    add("div", "v", `Readiness today: ${c.readiness}% for ${c.role}`); }
+  add("div", "k", "Skills you already bring"); add("div", "v", c.matched.join(", ") || "Your skills are a starting point.");
+  add("div", "k", "Learn next, in this order"); add("div", "v", c.gaps.map((g, i) => `${i + 1}. ${g}`).join("   ") ||
+     (c.known_role ? "No big gaps. Build proof: projects and a portfolio." : "This role is outside my data and AI list, so I won't guess its skills."));
+  add("div", "k", "Your first step this week"); add("div", "v", c.first_step);
+  add("div", "k", "Portfolio project that gets interviews"); add("div", "v", c.project);
+  add("div", "k", `Find openings: "${c.search_query}"`);
+  const ln = add("div", "links", ""); c.links.forEach(l => { const a = document.createElement("a"); a.href = l.url; a.target = "_blank"; a.rel = "noopener"; a.textContent = l.site; ln.append(a); });
+  const dl = document.createElement("a"); dl.className = "dl"; dl.href = "/card.pdf?cid=" + encodeURIComponent(cid); dl.download = ""; dl.textContent = "Download my card (PDF)"; el.append(dl);
+  const again = document.createElement("button"); again.type = "button"; again.className = "ghost"; again.textContent = "Edit my card";
+  again.onclick = () => { $l("cf").hidden = false; el.hidden = true; }; el.append(again);
+}
+async function loadCard() {
+  try { const d = await (await fetch("/api/card?cid=" + encodeURIComponent(cid), {cache: "no-store"})).json();
+    $l("cardsec").classList.toggle("on", d.open || !!d.card); $l("cf").hidden = !d.open && !d.card; if (d.card) showCard(d.card);
+    else if (!d.open) $l("cardsec").classList.remove("on");
+  } catch (e) {}
+}
+async function loadNotes(n) {
+  try {
+    const d = await (await fetch("/api/notes", {cache: "no-store"})).json();
+    notesSeen = n;
+    const list = $l("notesList"); list.innerHTML = "";
+    $l("dl").setAttribute("aria-disabled", d.count ? "false" : "true");
+    $l("dl").textContent = d.count ? `Download ${d.count} answer${d.count > 1 ? "s" : ""} (PDF)` : "Download answers (PDF)";
+    d.items.slice().reverse().forEach(it => {
+      const box = document.createElement("details"), s = document.createElement("summary"), p = document.createElement("p");
+      s.textContent = it.q; p.textContent = it.a; box.append(s, p);
+      if (it.sources.length) {
+        const sm = document.createElement("small"); sm.textContent = "Sources: ";
+        it.sources.forEach((x, i) => { const a = document.createElement("a"); a.href = x.url; a.target = "_blank"; a.rel = "noopener";
+          a.textContent = x.title || x.url; sm.append(i ? ", " : "", a); });
+        box.append(sm);
+      }
+      list.append(box);
+    });
+  } catch (e) {}
+}
+const $l = id => document.getElementById(id);
+async function sendLive(answer) {
+  try {
+    const r = await fetch("/api/live/answer", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({cid, id: liveId, answer})});
+    const d = await r.json();
+    $l("liveMsg").className = "msg " + (r.ok ? "ok" : "err");
+    $l("liveMsg").textContent = r.ok ? "Got it ✓ Watch the big screen. (You can change your answer.)" : (d.detail || "Couldn't send.");
+    return r.ok;
+  } catch (e) { $l("liveMsg").className = "msg err"; $l("liveMsg").textContent = "No connection to Nova."; return false; }
+}
+async function pollLive() {
+  try {
+    const q = await (await fetch("/api/live", {cache: "no-store"})).json();
+    $l("live").classList.toggle("on", !!q.open);
+    if (q.notes !== undefined && q.notes !== notesSeen) loadNotes(q.notes);
+    if (q.cards !== undefined && q.cards !== cardsOpen) { cardsOpen = q.cards; loadCard();
+      if (q.cards && !myCard) { $l("cardsec").scrollIntoView({behavior: "smooth", block: "start"}); if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {} } }
+    if (q.open && q.id !== liveId) {
+      liveId = q.id; picked = ""; $l("liveQ").textContent = q.prompt; $l("liveMsg").textContent = "";
+      $l("liveOpts").innerHTML = ""; $l("liveForm").style.display = q.type === "text" ? "grid" : "none";
+      (q.options || []).forEach(o => {
+        const b = document.createElement("button"); b.type = "button"; b.textContent = o;
+        b.onclick = async () => { if (await sendLive(o)) { picked = o; [...$l("liveOpts").children].forEach(x => x.classList.toggle("picked", x === b)); } };
+        $l("liveOpts").append(b);
+      });
+      if (navigator.vibrate) try { navigator.vibrate(60); } catch (e) {}
+      $l("live").scrollIntoView({behavior: "smooth", block: "start"});
+    }
+  } catch (e) {}
+  setTimeout(pollLive, document.hidden ? 6000 : 2500);
+}
+$l("cf").addEventListener("submit", async e => {
+  e.preventDefault(); const m = $l("cmsg"), b = $l("cgo"); b.disabled = true; m.className = "msg"; m.textContent = "The agent is building your card...";
+  try {
+    const r = await fetch("/api/card", {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({cid, name: $l("cname").value, role: $l("crole").value, skills: ["s1", "s2", "s3"].map(x => $l(x).value)})});
+    const d = await r.json();
+    if (r.ok) { m.textContent = ""; showCard(d.card); $l("cardsec").scrollIntoView({behavior: "smooth", block: "start"}); }
+    else { m.className = "msg err"; m.textContent = d.detail || "Couldn't make the card."; }
+  } catch (err) { m.className = "msg err"; m.textContent = "No connection to Nova."; }
+  setTimeout(() => b.disabled = false, 2500);
+});
+$l("liveForm").addEventListener("submit", async e => { e.preventDefault(); const v = $l("liveText").value.trim(); if (v && await sendLive(v)) $l("liveText").value = ""; });
+pollLive();
+
+document.getElementById("f").addEventListener("submit", async e => {
+  e.preventDefault();
+  const msg = document.getElementById("msg"), btn = document.getElementById("go");
+  btn.disabled = true; msg.className = "msg"; msg.textContent = "Sending...";
+  try {
+    const r = await fetch("/api/ask", {method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({name: document.getElementById("name").value, question: document.getElementById("q").value, cid})});
+    const d = await r.json();
+    if (r.ok) { msg.className = "msg ok"; msg.textContent = `Sent! You're number ${d.position} in the queue. Watch the big screen.`; document.getElementById("q").value = ""; }
+    else { msg.className = "msg err"; msg.textContent = d.detail || "Could not send. Try again."; }
+  } catch (err) { msg.className = "msg err"; msg.textContent = "No connection to Nova. Check the Wi-Fi."; }
+  setTimeout(() => btn.disabled = false, 3000);
+});
+</script>
+</body>
+</html>

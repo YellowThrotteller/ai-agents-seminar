@@ -1,0 +1,73 @@
+# Nova: your on-stage voice companion. Edit this file, then restart  .venv/bin/python companion.py
+
+[companion]
+name = "Nova"
+wake_words = ["hey nova", "hi nova", "okay nova", "ok nova", "hello nova", "hey noah", "hey nava", "hey nora", "hey novah", "genoa", "jenova", "genova", "hey noba"]
+owner = "Your Name"            # your first name: Nova calls you this
+model = "gpt-oss:20b"          # brain (Ollama). Benchmarked 2026-12-13: best accuracy and fastest. Others: "qwen3:14b", "qwen2.5:14b"
+voice = "am_michael"           # Kokoro voice: am_michael, am_fenrir, bm_george, bm_fable, af_heart ...
+think = ""                     # thinking models: "" = automatic (gpt-oss: low effort, qwen3: off). Or low / medium / high / true / false
+speed = 1.0
+stt_backend = "auto"           # auto: mlx on Apple Silicon Macs, faster-whisper on Windows/Linux/Intel Macs
+stt_model = "mlx-community/whisper-large-v3-turbo"   # used by mlx
+stt_model_other = "auto"       # faster-whisper: auto = "large-v3-turbo" with an NVIDIA GPU, "small.en" on CPU
+mic_device = ""                # "" = system default input. Or part of a name, e.g. "MacBook Pro Microphone"
+min_voice_level = 0.0           # ignore speech quieter than this (distant chatter). The log shows each level; try 0.01
+barge_in_sensitivity = 3.0     # how much louder than Nova's echo your voice must be to interrupt. Raise if it stops by itself
+barge_duck = false             # true = lower Nova's volume the instant a voice is detected (can cause audible dips)
+awake_seconds = 25             # how long Nova keeps listening for follow-ups without the wake word
+port = 8100
+audience_port = 8101           # the phones-only server (the stage server on `port` only listens on this laptop)
+tunnel = true                  # start a free Cloudflare quick tunnel so any phone can join (needs cloudflared)
+public_url = ""                # set only if you have your own fixed address; otherwise the tunnel's address is used
+notes_title = "AI Agents Seminar"   # heading of the answers PDF attendees can download
+notes_owner_answers = true     # also include answers to your own spoken questions (never in personal mode)
+session_start = ""             # "10:00" to fix the start time, or say "Nova, start the session"
+
+[paths]
+intro_audio = "../opener/intro/intro.wav"
+intro_script = "../opener/intro/intro_script.txt"
+slides = "slides/index.html"
+knowledge = "knowledge.md"
+notes = "notes.md"
+
+# People Nova can tell you how to reach. Fill in real details yourself; they stay on this laptop.
+# Nova only reads these out to YOU, never to audience questions.
+[contacts.pa]
+role = "my PA"
+name = ""
+phone = ""
+email = ""
+note = ""
+
+[gadgets]
+# Apps Nova may open or quit when you ask.
+apps = ["Keynote", "Safari", "Google Chrome", "Music", "Spotify", "Zoom", "Notes", "Calendar"]
+home_assistant_url = ""        # e.g. "http://homeassistant.local:8123"; the token goes in via setup_personal.py
+# macOS only, optional: Apple Shortcuts by exact name (Home app scenes, Focus modes, messages...)
+shortcuts = []
+
+# Gadgets, on any OS. Each action is EITHER a Home Assistant service (Home Assistant is the open-source smart-home
+# hub that controls lights, plugs, AC and TVs from almost every brand) OR a webhook URL (ESPHome, Node-RED, your server).
+# Uncomment and edit. Keep these blocks AFTER the lines above.
+# [[gadgets.action]]
+# name = "Stage Lights On"
+# ha_service = "light.turn_on"
+# entity = "light.stage"
+#
+# [[gadgets.action]]
+# name = "Projector Off"
+# webhook = "http://192.168.1.50/projector/off"
+
+# Run of show: [start minute, length in minutes, segment]
+[agenda]
+segments = [
+  [0, 5, "Hook: live agent opener"],
+  [5, 7, "My journey"],
+  [12, 15, "What is an agent? plus the Agent or Not game"],
+  [27, 10, "Agents in the real world"],
+  [37, 13, "Careers in the agent era"],
+  [50, 20, "Hands-on: your job search as agents"],
+  [70, 7, "Roadmap and the reveal"],
+  [77, 13, "Open Q and A and close"],
+]

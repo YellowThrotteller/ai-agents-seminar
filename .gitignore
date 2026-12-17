@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+nova/kb/index/
+nova/kb/raw/
+nova/personal/docs/
+.env

@@ -1,0 +1,360 @@
+{
+ "_about": "Role knowledge used by the agent's get_role_profile tool and by the offline brain. Edit freely. Skills are lowercase; aliases help match what students type.",
+ "roles": [
+  {
+   "role": "Data Scientist",
+   "aliases": [
+    "data scientist",
+    "ds",
+    "data science",
+    "junior data scientist"
+   ],
+   "core_skills": [
+    "python",
+    "sql",
+    "statistics",
+    "machine learning",
+    "pandas",
+    "data visualization"
+   ],
+   "nice_skills": [
+    "a/b testing",
+    "scikit-learn",
+    "storytelling",
+    "cloud"
+   ],
+   "search_query": "Junior Data Scientist fresher",
+   "project": "An end-to-end churn prediction project with a deployed Streamlit dashboard and a clear business write-up"
+  },
+  {
+   "role": "AI Agent Engineer",
+   "aliases": [
+    "agent engineer",
+    "ai agent",
+    "agents",
+    "ai engineer",
+    "genai engineer",
+    "llm engineer",
+    "generative ai",
+    "genai",
+    "gen ai",
+    "agentic ai"
+   ],
+   "core_skills": [
+    "python",
+    "llm apis",
+    "tool calling",
+    "prompt engineering",
+    "apis",
+    "rag"
+   ],
+   "nice_skills": [
+    "mcp",
+    "langgraph",
+    "evaluation",
+    "fastapi",
+    "docker"
+   ],
+   "search_query": "AI Engineer LLM agents fresher",
+   "project": "A personal job-search agent that finds openings, decodes JDs and drafts outreach, with an evaluation sheet"
+  },
+  {
+   "role": "Machine Learning Engineer",
+   "aliases": [
+    "ml engineer",
+    "mle",
+    "machine learning engineer",
+    "machine learning"
+   ],
+   "core_skills": [
+    "python",
+    "machine learning",
+    "deep learning",
+    "pytorch",
+    "docker",
+    "git"
+   ],
+   "nice_skills": [
+    "mlops",
+    "cloud",
+    "kubernetes",
+    "feature stores"
+   ],
+   "search_query": "Machine Learning Engineer entry level",
+   "project": "Train, package and deploy a model behind a FastAPI endpoint with monitoring"
+  },
+  {
+   "role": "NLP Engineer",
+   "aliases": [
+    "nlp",
+    "nlp engineer",
+    "natural language processing",
+    "text analytics"
+   ],
+   "core_skills": [
+    "python",
+    "nlp",
+    "transformers",
+    "pytorch",
+    "embeddings",
+    "hugging face"
+   ],
+   "nice_skills": [
+    "machine learning",
+    "nltk",
+    "rag",
+    "vector databases",
+    "llm fine-tuning",
+    "evaluation"
+   ],
+   "search_query": "NLP Engineer fresher transformers",
+   "project": "A domain Q&A system (e.g. your syllabus) using RAG, with a measured accuracy score"
+  },
+  {
+   "role": "Data Analyst",
+   "aliases": [
+    "data analyst",
+    "analyst",
+    "business analyst",
+    "bi analyst",
+    "analytics"
+   ],
+   "core_skills": [
+    "sql",
+    "excel",
+    "python",
+    "data visualization",
+    "statistics",
+    "power bi"
+   ],
+   "nice_skills": [
+    "tableau",
+    "storytelling",
+    "a/b testing",
+    "dashboards"
+   ],
+   "search_query": "Data Analyst fresher SQL Power BI",
+   "project": "A public-data dashboard (e.g. city transport or cricket stats) with 5 sharp insights"
+  },
+  {
+   "role": "Data Engineer",
+   "aliases": [
+    "data engineer",
+    "de",
+    "big data",
+    "etl developer"
+   ],
+   "core_skills": [
+    "sql",
+    "python",
+    "etl",
+    "spark",
+    "data modeling",
+    "airflow"
+   ],
+   "nice_skills": [
+    "cloud",
+    "kafka",
+    "dbt",
+    "docker"
+   ],
+   "search_query": "Data Engineer fresher Spark SQL",
+   "project": "A daily pipeline that pulls an open API, cleans it and loads a warehouse with Airflow"
+  },
+  {
+   "role": "Computer Vision Engineer",
+   "aliases": [
+    "computer vision",
+    "cv engineer",
+    "image processing",
+    "vision"
+   ],
+   "core_skills": [
+    "python",
+    "opencv",
+    "deep learning",
+    "pytorch",
+    "cnns",
+    "image processing"
+   ],
+   "nice_skills": [
+    "object detection",
+    "edge deployment",
+    "vision transformers"
+   ],
+   "search_query": "Computer Vision Engineer fresher",
+   "project": "A real-time detector (e.g. helmet or mask detection) running on a webcam"
+  },
+  {
+   "role": "MLOps Engineer",
+   "aliases": [
+    "mlops",
+    "llmops",
+    "ml ops",
+    "ml platform"
+   ],
+   "core_skills": [
+    "python",
+    "docker",
+    "ci/cd",
+    "cloud",
+    "monitoring",
+    "git"
+   ],
+   "nice_skills": [
+    "kubernetes",
+    "mlflow",
+    "terraform",
+    "cost tracking"
+   ],
+   "search_query": "MLOps Engineer entry level",
+   "project": "A CI/CD pipeline that retrains, tests and redeploys a model automatically"
+  },
+  {
+   "role": "AI Evaluation Engineer",
+   "aliases": [
+    "evaluation",
+    "ai quality",
+    "llm evaluation",
+    "ai tester",
+    "eval engineer"
+   ],
+   "core_skills": [
+    "statistics",
+    "python",
+    "test design",
+    "llm apis",
+    "data labeling",
+    "experiment design"
+   ],
+   "nice_skills": [
+    "llm-as-judge",
+    "red teaming",
+    "dashboards"
+   ],
+   "search_query": "LLM evaluation AI quality engineer",
+   "project": "An evaluation harness that scores an LLM app on 100 test cases and tracks regressions"
+  },
+  {
+   "role": "AI Product Manager",
+   "aliases": [
+    "product manager",
+    "pm",
+    "ai pm",
+    "product",
+    "apm"
+   ],
+   "core_skills": [
+    "product thinking",
+    "communication",
+    "metrics",
+    "user research",
+    "ai fundamentals",
+    "sql"
+   ],
+   "nice_skills": [
+    "prototyping",
+    "roadmapping",
+    "a/b testing"
+   ],
+   "search_query": "Associate Product Manager AI",
+   "project": "A product teardown + PRD for an AI agent feature, with success metrics and a clickable prototype"
+  },
+  {
+   "role": "Research Scientist",
+   "aliases": [
+    "research",
+    "researcher",
+    "research scientist",
+    "phd",
+    "applied scientist"
+   ],
+   "core_skills": [
+    "mathematics",
+    "deep learning",
+    "pytorch",
+    "paper reading",
+    "statistics",
+    "python"
+   ],
+   "nice_skills": [
+    "publications",
+    "experiment design",
+    "latex"
+   ],
+   "search_query": "Research Associate machine learning",
+   "project": "Reproduce one recent paper's key result and publish your notes and code"
+  },
+  {
+   "role": "Business Intelligence Developer",
+   "aliases": [
+    "bi developer",
+    "power bi developer",
+    "tableau developer",
+    "bi"
+   ],
+   "core_skills": [
+    "sql",
+    "power bi",
+    "data modeling",
+    "dax",
+    "excel",
+    "storytelling"
+   ],
+   "nice_skills": [
+    "tableau",
+    "etl",
+    "python"
+   ],
+   "search_query": "Power BI Developer fresher",
+   "project": "A sales performance dashboard with drill-downs and a written executive summary"
+  },
+  {
+   "role": "Quantitative Analyst",
+   "aliases": [
+    "quant",
+    "quantitative analyst",
+    "finance analyst",
+    "risk analyst"
+   ],
+   "core_skills": [
+    "statistics",
+    "python",
+    "probability",
+    "time series",
+    "sql",
+    "mathematics"
+   ],
+   "nice_skills": [
+    "finance basics",
+    "c++",
+    "backtesting"
+   ],
+   "search_query": "Quantitative Analyst fresher",
+   "project": "A backtested trading or risk model with honest performance metrics"
+  }
+ ],
+ "first_steps": {
+  "python": "Solve 3 pandas problems a day for a week and push them to GitHub",
+  "sql": "Do 20 SQL problems on joins and window functions this week",
+  "statistics": "Revise hypothesis testing by analysing one real A/B test dataset",
+  "machine learning": "Build one scikit-learn pipeline end-to-end on a Kaggle dataset",
+  "deep learning": "Train a small CNN or transformer in PyTorch and explain every line",
+  "llm apis": "Call an LLM API from Python and make it return clean JSON",
+  "tool calling": "Build a tiny agent with 2 tools (calculator + web search) this weekend",
+  "rag": "Build a RAG bot over your college syllabus PDF in one evening",
+  "transformers": "Fine-tune a small Hugging Face model on a text classification task",
+  "docker": "Dockerise one of your existing projects and run it locally",
+  "power bi": "Rebuild one public dashboard in Power BI and post a screenshot",
+  "spark": "Process a 1 GB public dataset with PySpark on Colab",
+  "pytorch": "Follow the official PyTorch 60-minute blitz and write your own training loop",
+  "prompt engineering": "Write 5 prompts for the same task and compare outputs side by side",
+  "evaluation": "Create a 20-question test set for an LLM app and score it",
+  "cloud": "Deploy a small app on a free cloud tier and share the link",
+  "data visualization": "Recreate 3 charts from a news article using matplotlib or Plotly",
+  "nlp": "Build a sentiment analyser on product reviews and explain its errors",
+  "embeddings": "Embed 500 job descriptions and find the most similar ones to your resume",
+  "communication": "Explain one of your projects in a 2-minute video and post it",
+  "_default": "Pick one small project around this skill and ship it within 7 days"
+ }
+}

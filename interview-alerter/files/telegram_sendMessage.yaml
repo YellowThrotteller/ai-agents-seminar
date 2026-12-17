@@ -1,0 +1,106 @@
+openapi: 3.0.1
+info:
+  title: Telegram Interview Alert
+  description: Send an interview alert to the student's phone through their own Telegram bot (push notification on Android and iOS).
+  version: 1.0.0
+servers:
+- url: https://api.telegram.org
+paths:
+  /{bot_path}/sendMessage:
+    post:
+      summary: Send one interview alert to Telegram
+      description: >-
+        Call exactly once for each mail that is a real interview step (invite, assessment, test link,
+        shortlist, HR or technical round, offer letter). Never call it for newsletters, job ads or
+        "interview tips" mail. Put the whole alert in text, using the format from your instructions.
+        bot_path and chat_id are fixed values set by the student; never change or invent them.
+      operationId: telegram_sendMessage
+      security:
+      - noAuth: []
+      parameters:
+      - name: bot_path
+        in: path
+        required: true
+        description: The word bot followed by the Telegram bot token, for example bot123456789:AAH... Fixed value set in Tool Param Mapping. Never ask for it and never print it.
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              required:
+              - chat_id
+              - text
+              properties:
+                chat_id:
+                  type: string
+                  description: The student's Telegram chat ID (a number, as text). Fixed value set in Tool Param Mapping.
+                  example: '987654321'
+                text:
+                  type: string
+                  description: 'The alert, at most 1000 characters, in HTML (allowed tags b, i, a href). Example <b>Interview - Acme, Data Analyst</b>. Escape any < > & that are not tags.'
+                  example: "<b>Interview alert</b>\nCompany: Acme Analytics\nRole: Data Analyst\nRound: Technical round 1\nWhen: Thu 19 Dec, 11:00 AM IST\nMode: Google Meet\nLink: https://meet.google.com/abc-defg-hij"
+                parse_mode:
+                  type: string
+                  description: Always HTML.
+                  enum:
+                  - HTML
+                disable_web_page_preview:
+                  type: boolean
+                  description: Always true, to keep the alert short.
+            x-zia-agent-param-type: model
+      responses:
+        '200':
+          description: Sent. ok is true and result holds the sent message.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    description: True when Telegram delivered the message.
+                  result:
+                    type: object
+                    additionalProperties: true
+                    description: The sent message.
+              example:
+                ok: true
+                result:
+                  message_id: 42
+        '400':
+          description: Bad request, for example a wrong chat_id or broken HTML.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    description: Always false here.
+                  description:
+                    type: string
+                    description: Telegram's error text, for example "Bad Request - chat not found".
+        '401':
+          description: Wrong bot token in bot_path.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  ok:
+                    type: boolean
+                    description: Always false here.
+                  description:
+                    type: string
+                    description: Unauthorized.
+components:
+  securitySchemes:
+    noAuth:
+      type: apiKey
+      in: query
+      name: unused_no_auth
+      description: Telegram needs no extra authentication; the bot token is part of the path (bot_path). If Agent Studio asks for a connection, choose No authentication.

@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nova Stage</title>
+<style>
+  /* Single dark look on purpose: it runs full screen on a projector */
+  :root{
+    --bg:#05070d; --fg:#eef2f8; --muted:#8c97a8; --line:#1c2433;
+    --sleep:#3b4a66; --listen:#2fd4c4; --think:#f2a33a; --speak:#7aa7ff;
+    color-scheme:dark;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);
+    font-family:"Avenir Next","Segoe UI",system-ui,sans-serif;overflow:hidden}
+  #orb{position:fixed;inset:0;width:100%;height:100%}
+  .top{position:fixed;top:18px;left:24px;right:24px;display:flex;justify-content:space-between;align-items:center;gap:16px;z-index:5}
+  .chip{display:flex;align-items:center;gap:10px;font-size:15px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  .chip i{width:10px;height:10px;border-radius:50%;background:var(--c,var(--sleep));box-shadow:0 0 14px var(--c,var(--sleep))}
+  .right{display:flex;gap:18px;align-items:center;color:var(--muted);font-size:15px}
+  .badge{border:1px solid var(--line);border-radius:999px;padding:4px 12px}
+  .badge b{color:var(--fg)}
+  .name{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);font-size:clamp(28px,4vw,56px);
+    letter-spacing:.35em;font-weight:300;color:#fff;opacity:.9;pointer-events:none;text-indent:.35em}
+  .caption{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);width:min(1100px,90vw);text-align:center;
+    font-size:clamp(22px,2.6vw,38px);line-height:1.35;text-wrap:balance;z-index:6;text-shadow:0 2px 18px #000}
+  .heard{position:fixed;left:50%;bottom:3vh;transform:translateX(-50%);width:min(1000px,90vw);text-align:center;color:var(--muted);font-size:17px;z-index:6}
+  .heard:not(:empty)::before{content:"You said: ";opacity:.7}
+  .heard{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+  /* panels that replace the orb */
+  .panel{position:fixed;inset:70px 4vw 18vh;display:none;z-index:4}
+  .panel.on{display:block}
+  #slides iframe{width:100%;height:100%;border:0;border-radius:10px;background:#fff}
+  body.view-slides .name,body.view-slides .caption{display:none}
+  body.view-slides #slides{inset:0;z-index:4}
+  body.view-slides #slides iframe{border-radius:0;background:#060912}
+  body.view-slides .heard,body.view-slides #slideNo{display:none}
+  body.view-slides .top{z-index:5;opacity:.75}
+  .card{max-width:1000px;margin:4vh auto 0;display:grid;gap:22px}
+  .card h2{font-size:clamp(30px,3.6vw,52px);margin:0;font-weight:600;text-wrap:balance}
+  .card ul{margin:0;padding-left:1.1em;display:grid;gap:14px;font-size:clamp(20px,2.2vw,30px);color:#d6deea}
+  .card .src{font-size:15px;color:var(--muted)}
+  .q .who{font-size:18px;letter-spacing:.12em;text-transform:uppercase;color:var(--listen)}
+  .q h2{font-size:clamp(28px,3.4vw,48px)}
+  body.view-card .name,body.view-question .name,body.view-intro .name{display:none}
+  #intro .words{max-width:1200px;margin:8vh auto 0;font-size:clamp(28px,3.2vw,48px);line-height:1.45;text-align:center;text-wrap:balance}
+  #intro .words span{opacity:.14;transition:opacity .25s}
+  #intro .words span.on{opacity:1}
+  body.view-intro .caption{display:none}
+
+  .board{max-width:1500px;margin:0 auto;display:grid;gap:18px;height:100%;grid-template-rows:auto 1fr}
+  .board h2{margin:0;font-size:clamp(26px,3vw,44px);font-weight:600}
+  #diagramBox{display:grid;place-items:center;min-height:0;background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:20px;overflow:hidden}
+  #diagramBox svg{width:100%;height:100%;max-width:none!important}
+  #codeBox{margin:0;background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:22px 26px;overflow:auto;
+    font:clamp(15px,1.35vw,22px)/1.5 ui-monospace,Menlo,monospace;color:#dfe7f3;white-space:pre}
+  #codeBox .k{color:#7aa7ff} #codeBox .s{color:#9fdc8e} #codeBox .c{color:#6f7b8f;font-style:italic} #codeBox .f{color:#f2c46d}
+  #docText{margin:0;background:#0b1220;border:1px solid var(--line);border-radius:12px;padding:24px 30px;overflow:auto;
+    font-size:clamp(17px,1.5vw,24px);line-height:1.55;color:#dfe7f3;white-space:pre-wrap}
+  #novaSwitch{border-color:var(--accent,#2fd4c4);color:var(--accent,#2fd4c4);letter-spacing:.1em;font-weight:600}
+  .badge.personal{border-color:var(--think);color:var(--think);letter-spacing:.1em}
+  body.view-diagram .name,body.view-code .name,body.view-doc .name{display:none}
+  body.view-doc .caption{bottom:3vh;font-size:clamp(18px,1.8vw,28px)} body.view-doc .heard{display:none}
+  body.view-diagram .caption,body.view-code .caption{bottom:3vh;font-size:clamp(18px,1.8vw,28px)}
+  body.view-diagram .heard,body.view-code .heard{display:none}
+  /* live audience panel: the deck slides left, answers fill this side */
+  /* career card wall: covers the stage while card making is open */
+  #wall{position:fixed;inset:0;z-index:7;background:radial-gradient(ellipse at 30% 20%,#1c1a4a 0,#05070d 65%);padding:70px 56px 40px;
+    display:grid;grid-template-columns:1fr 330px;gap:40px;opacity:0;visibility:hidden;transition:opacity .6s ease,visibility .6s}
+  body.wall-on #wall{opacity:1;visibility:visible}
+  #wall h2{margin:0 0 6px;font:700 46px/1.1 "Avenir Next",system-ui}
+  #wall .sub{color:#a9b4c6;font-size:20px;margin-bottom:22px}
+  #wall .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;align-content:start;overflow:hidden;max-height:calc(100vh - 230px)}
+  #wall .card{background:rgba(255,255,255,.06);border:1px solid rgba(165,158,255,.35);border-radius:16px;padding:16px 18px;animation:pop .6s cubic-bezier(.3,1.5,.5,1)}
+  #wall .card b{display:block;font-size:24px}
+  #wall .card span{color:#c9c4ff;font-size:17px}
+  #wall .card .bar{height:7px;border-radius:9px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+  #wall .card .bar i{display:block;height:100%;background:linear-gradient(90deg,#6d63ff,#2fd4c4)}
+  #wall aside{display:flex;flex-direction:column;gap:18px}
+  #wall aside .qrw{background:#fff;border-radius:18px;padding:14px;color:#111;text-align:center;font-weight:600}
+  #wall aside .qrw img{width:100%;display:block}
+  #wall .big{font:800 84px/1 system-ui;font-variant-numeric:tabular-nums}
+  #wall .big small{display:block;font:500 18px system-ui;color:#a9b4c6;margin-top:6px}
+  #wall .top3 div{display:flex;justify-content:space-between;font-size:18px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+  #wall .agent{font:500 15px ui-monospace,monospace;color:#2fd4c4;min-height:2.6em}
+  #livePanel{position:fixed;top:0;right:0;bottom:0;width:430px;z-index:6;padding:28px 26px;display:flex;flex-direction:column;gap:16px;
+    background:linear-gradient(180deg,rgba(10,16,30,.96),rgba(6,9,18,.98));border-left:1px solid rgba(255,255,255,.1);
+    transform:translateX(100%);transition:transform .7s cubic-bezier(.2,.75,.15,1)}
+  body.live-on #livePanel{transform:none}
+  body.live-on #slides{right:430px!important;transition:right .7s cubic-bezier(.2,.75,.15,1)}
+  #slides{transition:right .7s cubic-bezier(.2,.75,.15,1)}
+  #livePanel .lv{font:600 14px system-ui;letter-spacing:.18em;text-transform:uppercase;color:#2fd4c4;display:flex;gap:8px;align-items:center}
+  #livePanel .lv i{width:10px;height:10px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 12px #ff4d6d;animation:blink 1.2s infinite}
+  #livePanel.closed .lv i{background:#8c97a8;box-shadow:none;animation:none}
+  @keyframes blink{50%{opacity:.3}}
+  #livePanel h3{margin:0;font-size:27px;line-height:1.25;font-weight:650}
+  #livePanel .join{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.05);border-radius:14px;padding:12px}
+  #livePanel .join img{width:96px;height:96px;background:#fff;border-radius:8px;padding:5px}
+  #livePanel .join span{font-size:15px;color:#a9b4c6;line-height:1.4}
+  #livePanel .count{font:700 46px/1 system-ui;font-variant-numeric:tabular-nums}
+  #livePanel .count small{font:500 15px system-ui;color:#a9b4c6;margin-left:6px}
+  .lbar{display:grid;gap:6px}
+  .lbar .row{display:flex;justify-content:space-between;font-size:18px;font-weight:600}
+  .lbar .row em{font-style:normal;color:#a9b4c6;font-variant-numeric:tabular-nums}
+  .lbar .tr{height:16px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+  .lbar .tr b{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#22d3ee,#a855f7);transition:width .6s cubic-bezier(.2,.75,.15,1)}
+  .lbar.right .tr b{background:linear-gradient(90deg,#34d399,#22d3ee)}
+  #lvBody{display:grid;gap:14px;overflow:hidden}
+  .bubbles{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start}
+  .bubbles span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:8px 14px;font-size:17px;animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes pop{from{transform:scale(.4);opacity:0}}
+  .qr{position:fixed;right:24px;bottom:24px;z-index:6;display:grid;justify-items:center;gap:6px;background:#fff;color:#111;
+    padding:10px;border-radius:10px;font-size:13px;font-weight:600}
+  .qr{transition:opacity .45s ease,transform .45s cubic-bezier(.3,1.3,.5,1),visibility .45s;transform-origin:100% 100%}
+  .qr img{width:120px;height:120px;transition:width .45s cubic-bezier(.3,1.3,.5,1),height .45s cubic-bezier(.3,1.3,.5,1)}
+  .qr[data-mode="big"] img{width:300px;height:300px}
+  .qr[data-mode="big"] span{font-size:17px}
+  /* auto: small, and out of the way while slides are up (the deck has its own QR on the Questions slide) */
+  body.view-slides .qr[data-mode="auto"], .qr[data-mode="hidden"]{opacity:0;visibility:hidden;transform:scale(.3)}
+  .timer{border-color:var(--think);color:var(--think)}
+  .warn{position:fixed;top:64px;left:50%;transform:translateX(-50%);background:#3a1414;border:1px solid #a33;color:#fcc;
+    padding:10px 16px;border-radius:8px;z-index:9;max-width:80vw;font-size:15px;cursor:pointer}
+  .log{position:fixed;left:24px;bottom:80px;width:min(520px,40vw);font:12px/1.5 ui-monospace,Menlo,monospace;color:#7f8ba0;z-index:6;white-space:pre-wrap}
+  .type{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:10;width:min(720px,90vw)}
+  .type input{width:100%;font-size:24px;padding:16px 20px;border-radius:12px;border:1px solid var(--listen);background:#0b1220;color:var(--fg);outline:none}
+  .help{position:fixed;inset:0;background:#05070dee;z-index:20;display:grid;place-items:center}
+  .help table{font-size:18px;border-collapse:collapse}
+  .help td{padding:6px 18px;border-bottom:1px solid var(--line)}
+  .help kbd{font:600 15px ui-monospace,Menlo,monospace;border:1px solid var(--muted);border-radius:5px;padding:2px 7px}
+  @media (prefers-reduced-motion:reduce){#intro .words span{transition:none}}
+</style>
+</head>
+<body class="view-orb">
+<canvas id="orb"></canvas>
+<div class="top">
+  <div class="chip" id="chip"><i></i><span id="status">Starting</span></div>
+  <div class="right">
+    <span class="badge personal" id="presenting" hidden></span>
+    <span class="badge" id="micOff" hidden style="border-color:#fb7185;color:#fb7185;font-weight:600">🔇 MIC OFF</span>
+    <span class="badge" id="novaSwitch" hidden title="Nova presents each slide you move to. Press N to switch off.">NOVA ON</span>
+    <span class="badge personal" id="personal" hidden>PERSONAL</span>
+    <span class="badge" id="clock" hidden></span>
+    <span class="badge timer" id="timer" hidden></span>
+    <span class="badge" id="waiting" hidden></span>
+    <span id="slideNo"></span>
+  </div>
+</div>
+<div class="name" id="name">NOVA</div>
+
+<div class="panel" id="slides"><iframe id="deck" src="/slides/index.html" title="Presentation"></iframe></div>
+<div class="panel" id="card"><div class="card"><h2 id="cardTitle"></h2><ul id="cardPoints"></ul><div class="src" id="cardSrc"></div></div></div>
+<div class="panel" id="question"><div class="card q"><div class="who" id="qWho"></div><h2 id="qText"></h2><div class="src" id="qSrc"></div></div></div>
+<div class="panel" id="diagram"><div class="board"><h2 id="diagramTitle"></h2><div id="diagramBox"></div></div></div>
+<div class="panel" id="code"><div class="board"><h2 id="codeTitle"></h2><pre id="codeBox"></pre></div></div>
+<div class="panel" id="doc"><div class="board"><h2 id="docTitle"></h2><div id="docText"></div></div></div>
+<div class="panel" id="intro"><div class="words" id="introWords"></div></div>
+
+<aside id="livePanel" aria-live="polite">
+  <div class="lv"><i></i><span id="lvState">Live · answer on your phone</span></div>
+  <h3 id="lvQ"></h3>
+  <div class="join"><img src="/qr.svg" alt="QR code to answer on your phone"><span>Scan, keep the page open,<br>and tap your answer.</span></div>
+  <div class="count"><span id="lvN">0</span><small>answers</small></div>
+  <div id="lvBody"></div>
+</aside>
+<div class="caption" id="caption"></div>
+<div class="heard" id="heard"></div>
+<section id="wall" aria-live="polite">
+  <div>
+    <h2>Your career cards</h2>
+    <div class="sub">Scan, type your first name, dream role and top 3 skills. The agent builds your card in a second.</div>
+    <div class="agent" id="wallStep"></div>
+    <div class="grid" id="wallGrid"></div>
+  </div>
+  <aside>
+    <div class="qrw"><img src="/qr.svg" alt="QR code to make your career card"><div>Scan to make your card</div></div>
+    <div class="big" id="wallCount">0<small>cards made</small></div>
+    <div class="top3" id="wallTop"></div>
+  </aside>
+</section>
+<div class="qr" id="qr" data-mode="auto"><img src="/qr.svg" alt="QR code for the audience question page"><span>Ask Nova a question</span></div>
+<div class="warn" id="warn" hidden></div>
+<pre class="log" id="log" hidden></pre>
+<div class="type" id="type" hidden><input id="typeIn" placeholder="Type to Nova, then Enter. Esc to cancel." autocomplete="off"></div>
+<div class="help" id="help" hidden>
+  <table>
+    <tr><td><kbd>Space</kbd></td><td>Wake Nova (push to talk)</td></tr>
+    <tr><td><kbd>Esc</kbd></td><td>Stop talking</td></tr>
+    <tr><td><kbd>T</kbd></td><td>Type a command</td></tr>
+    <tr><td><kbd>S</kbd></td><td>Show or hide slides</td></tr>
+    <tr><td><kbd>→</kbd> <kbd>PgDn</kbd> / <kbd>←</kbd> <kbd>PgUp</kbd></td><td>Next / previous slide (clicker)</td></tr>
+    <tr><td><kbd>A</kbd></td><td>Take the next audience question</td></tr>
+    <tr><td><kbd>R</kbd> / <kbd>B</kbd> / <kbd>O</kbd></td><td>Slides: reveal answer / black out / overview</td></tr>
+    <tr><td><kbd>H</kbd></td><td>Home screen</td></tr>
+    <tr><td><kbd>N</kbd></td><td>Nova switch: ON = Nova presents the slide you're on, then waits for you</td></tr>
+    <tr><td><kbd>W</kbd></td><td>Career card wall: open (phones can make cards) / close</td></tr>
+    <tr><td><kbd>M</kbd></td><td>Microphone on / off (red MIC OFF badge while off)</td></tr>
+    <tr><td><kbd>Q</kbd></td><td>QR code: big, small, hidden, auto (or say "hide / show the QR")</td></tr>
+    <tr><td><kbd>L</kbd></td><td>Show the agent log</td></tr>
+    <tr><td><kbd>P</kbd></td><td>Personal mode on / off (mail, calendar, reminders)</td></tr>
+    <tr><td><kbd>D</kbd></td><td>Open your personal desk page</td></tr>
+    <tr><td><kbd>F</kbd></td><td>Full screen</td></tr>
+    <tr><td><kbd>?</kbd></td><td>This help</td></tr>
+  </table>
+</div>
+
+<script src="/static/vendor/mermaid.min.js"></script>
+<script>
+const K = new URLSearchParams(location.search).get("k") || "";
+const $ = id => document.getElementById(id);
+let S = null, lastSlide = -1, level = 0, introKey = "", lastCmd = null;
+const COLORS = {sleeping:"#3b4a66", listening:"#2fd4c4", thinking:"#f2a33a", speaking:"#7aa7ff"};
+const LABEL = {sleeping:"Sleeping · say “Hey Nova”", listening:"Listening", thinking:"Thinking", speaking:"Speaking"};
+
+async function control(action, extra={}) {
+  try { await fetch(`/api/control?k=${K}`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({action, ...extra})}); }
+  catch (e) {}
+}
+
+async function poll() {
+  try {
+    const r = await fetch(`/api/state?k=${K}`, {cache:"no-store"});
+    if (r.ok) render(await r.json());
+  } catch (e) { $("status").textContent = "Offline: is companion.py running?"; }
+  setTimeout(poll, 150);
+}
+
+function render(s) {
+  S = s;
+  for (const c of [...document.body.classList]) if (c.startsWith("view-") && c !== "view-" + s.view) document.body.classList.remove(c);
+  document.body.classList.add("view-" + s.view);              // keep other classes (live-on) untouched
+  $("name").textContent = s.name.toUpperCase();
+  $("status").textContent = LABEL[s.status] || s.status;
+  $("chip").style.setProperty("--c", COLORS[s.status]);
+  $("caption").textContent = s.caption;
+  $("heard").textContent = s.heard;
+  if (s.ask_url && s.ask_url !== lastAsk) {               // tunnel address changed: refresh every QR code
+    lastAsk = s.ask_url;
+    document.querySelectorAll('img[src^="/qr.svg"]').forEach(im => im.src = "/qr.svg?u=" + encodeURIComponent(s.ask_url));
+    $("deck").contentWindow.postMessage({qr: "/qr.svg?u=" + encodeURIComponent(s.ask_url)}, "*");
+  }
+  if ($("qr").dataset.mode !== (s.qr || "auto")) $("qr").dataset.mode = s.qr || "auto";
+  renderLive(s.live);
+  renderWall(s.wall);
+  $("personal").hidden = !s.personal;
+  const pr = s.presenting && s.presenting.on;
+  $("presenting").hidden = !pr;
+  if (pr) $("presenting").textContent = s.presenting.step ? (s.presenting.paused ? "⏸ NOVA PAUSED · say continue" : "● NOVA ON THIS SLIDE")
+                                       : (s.presenting.paused ? "⏸ PAUSED · say continue" : "● PRESENTING") + ` · ${s.presenting.slide}/${s.presenting.end}`;
+  $("novaSwitch").hidden = !s.nova_on || pr;
+  $("micOff").hidden = s.mic_on !== false;
+  if (s.view === "doc" && s.doc) { $("docTitle").textContent = s.doc.title; if ($("docText").textContent !== s.doc.text) $("docText").textContent = s.doc.text; }
+  for (const p of ["slides","card","question","intro","diagram","code","doc"]) $(p).classList.toggle("on", s.view === p);
+  if (s.view === "diagram" && s.diagram) renderDiagram(s.diagram);
+  if (s.view === "code" && s.code) renderCode(s.code);
+
+  if (s.view === "slides" && s.slide !== lastSlide) {
+    $("deck").contentWindow.postMessage({goto: s.slide}, "*"); lastSlide = s.slide;
+  }
+  if (s.deck_cmd && s.deck_cmd.id !== lastCmd) {           // Nova's commands for the deck
+    if (lastCmd !== null) $("deck").contentWindow.postMessage({command: s.deck_cmd}, "*");
+    lastCmd = s.deck_cmd.id;
+  } else if (!s.deck_cmd && lastCmd === null) lastCmd = 0;
+  $("slideNo").textContent = s.view === "slides" && s.slides.length ? `Slide ${s.slide+1} / ${s.slides.length}` : "";
+  if (s.card) {
+    $("cardTitle").textContent = s.card.title;
+    $("cardPoints").innerHTML = ""; s.card.points.forEach(p => { const li = document.createElement("li"); li.textContent = p; $("cardPoints").append(li); });
+  }
+  $("cardSrc").textContent = $("qSrc").textContent = s.sources.length ? "Sources: " + s.sources.map(x => x.title).join(" · ") : "";
+  if (s.question) { $("qWho").textContent = (s.question.name || "Audience") + " asks"; $("qText").textContent = s.question.question; }
+  if (s.view === "intro" && s.intro) renderIntro(s.intro, s.now);
+
+  $("waiting").hidden = !s.waiting; $("waiting").innerHTML = `<b>${s.waiting}</b> audience question${s.waiting>1?"s":""}`;
+  $("timer").hidden = !s.timers.length;
+  if (s.timers.length) { const t = s.timers[0], l = Math.max(0, t.left); $("timer").textContent = `${t.label} ${Math.floor(l/60)}:${String(l%60).padStart(2,"0")}`; }
+  $("clock").hidden = !s.clock;
+  if (s.clock && s.clock.minutes_elapsed !== undefined) $("clock").textContent = `${s.clock.minutes_elapsed} min · ${typeof s.clock.current === "object" ? s.clock.current.segment : s.clock.current}`;
+  $("warn").hidden = !s.warning; $("warn").textContent = s.warning ? "⚠ " + s.warning + "  (click to dismiss)" : "";
+  $("log").textContent = s.logs.join("\n");
+  level = s.level;
+}
+
+let liveKey = "", seenBubbles = new Set(), lastAsk = "";
+let wallVer = -1;
+function renderWall(w) {
+  document.body.classList.toggle("wall-on", !!(w && w.open));
+  if (!w || w.version === wallVer) return;
+  wallVer = w.version;
+  $("wallCount").firstChild.nodeValue = w.count;
+  $("wallStep").textContent = w.step ? "agent ▸ " + w.step : "";
+  $("wallTop").innerHTML = "";
+  w.top_roles.forEach(([r, n]) => { const d = document.createElement("div"), a = document.createElement("span"), b = document.createElement("b");
+    a.textContent = r; b.textContent = n; d.append(a, b); $("wallTop").append(d); });
+  const g = $("wallGrid"), have = new Set([...g.children].map(c => c.dataset.k));
+  g.innerHTML = "";
+  w.cards.forEach(c => { const k = c.name + "|" + c.role, el = document.createElement("div"); el.className = "card"; el.dataset.k = k;
+    if (have.has(k)) el.style.animation = "none";
+    const b = document.createElement("b"), sp = document.createElement("span"); b.textContent = c.name; sp.textContent = c.headline; el.append(b, sp);
+    if (c.readiness !== null) { const bar = document.createElement("div"), i = document.createElement("i"); bar.className = "bar"; i.style.width = c.readiness + "%"; bar.append(i); el.append(bar); }
+    g.append(el); });
+}
+
+function renderLive(L) {
+  document.body.classList.toggle("live-on", !!L);
+  if (!L) { liveKey = ""; return; }
+  $("livePanel").classList.toggle("closed", !L.open);
+  $("lvState").textContent = L.open ? "Live · answer on your phone" : "Results";
+  $("lvQ").textContent = L.prompt;
+  $("lvN").textContent = L.total;
+  const key = L.id + ":" + L.type;
+  if (key !== liveKey) { liveKey = key; seenBubbles = new Set(); $("lvBody").innerHTML = ""; }
+  if (L.type === "choice") {
+    const max = Math.max(1, ...Object.values(L.counts));
+    if (!$("lvBody").children.length) $("lvBody").innerHTML = Object.keys(L.counts).map(o =>
+      `<div class="lbar" data-o="${o.replace(/"/g,"")}"><div class="row"><span>${o.replace(/[<>&]/g,"")}</span><em>0</em></div><div class="tr"><b style="width:0"></b></div></div>`).join("");
+    [...$("lvBody").children].forEach(el => {
+      const o = el.dataset.o, c = L.counts[o] || 0;
+      el.querySelector("em").textContent = L.total ? `${c} · ${Math.round(100 * c / L.total)}%` : "0";
+      el.querySelector("b").style.width = (100 * c / max) + "%";
+      el.classList.toggle("right", !L.open && L.correct === o);
+    });
+  } else {
+    let box = $("lvBody").querySelector(".bubbles");
+    if (!box) { box = document.createElement("div"); box.className = "bubbles"; $("lvBody").append(box); }
+    (L.recent || []).forEach(t => { if (seenBubbles.has(t)) return; seenBubbles.add(t);
+      const sp = document.createElement("span"); sp.textContent = t; box.append(sp); });
+  }
+}
+let diagramKey = "", codeKey = "";
+if (window.mermaid) mermaid.initialize({startOnLoad: false, theme: "dark", securityLevel: "strict",
+  themeVariables: {fontSize: "22px", primaryColor: "#12324a", primaryTextColor: "#eef2f8", lineColor: "#2fd4c4"}});
+async function renderDiagram(d) {
+  const key = d.code + d.at;
+  if (key === diagramKey) return;
+  diagramKey = key;
+  $("diagramTitle").textContent = d.title;
+  try {
+    const { svg } = await mermaid.render("dg" + Date.now(), d.code);
+    $("diagramBox").innerHTML = svg;
+  } catch (e) {                         // the model wrote invalid Mermaid: show the steps as text instead
+    $("diagramBox").innerHTML = "";
+    const pre = document.createElement("pre"); pre.style.cssText = "font-size:22px;color:#dfe7f3;white-space:pre-wrap";
+    pre.textContent = d.code.replace(/^(flowchart|graph)\s+\w+\s*/,"").replace(/-->|---/g, "→"); $("diagramBox").append(pre);
+  }
+}
+function renderCode(c) {
+  const key = c.title + c.code;
+  if (key === codeKey) return;
+  codeKey = key;
+  $("codeTitle").textContent = c.title;
+  const esc = t => t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const TOKEN = /(#.*$)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\b(def|class|return|import|from|for|while|if|else|elif|in|with|as|await|async|try|except|None|True|False|and|or|not|lambda|yield)\b|\b([A-Za-z_]\w*)(?=\()/gm;
+  let html = "", last = 0, m;
+  const src = c.code;
+  while ((m = TOKEN.exec(src))) {
+    html += esc(src.slice(last, m.index));
+    const cls = m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "f";
+    html += `<span class="${cls}">${esc(m[0])}</span>`;
+    last = TOKEN.lastIndex;
+  }
+  $("codeBox").innerHTML = html + esc(src.slice(last));
+  // shrink the text until every line fits on screen
+  const box = $("codeBox"), lines = src.split("\n").length;
+  box.style.fontSize = "";
+  requestAnimationFrame(() => {
+    const fit = Math.floor((box.clientHeight - 44) / (lines * 1.5));
+    const cur = parseFloat(getComputedStyle(box).fontSize);
+    if (fit < cur) box.style.fontSize = Math.max(11, fit) + "px";
+  });
+}
+
+function renderIntro(intro, now) {
+  const key = intro.text + intro.start;
+  if (key !== introKey) {
+    introKey = key;
+    $("introWords").innerHTML = intro.text.split(/\s+/).map(w => `<span>${w.replace(/[<>&]/g,"")} </span>`).join("");
+  }
+  const spans = $("introWords").children;
+  const frac = (Date.now()/1000 - intro.start) / intro.duration;
+  const n = Math.floor(Math.max(0, Math.min(1, frac)) * spans.length);
+  for (let i = 0; i < spans.length; i++) spans[i].classList.toggle("on", i < n);
+}
+
+/* ---------- orb */
+const cv = $("orb"), cx = cv.getContext("2d");
+let smooth = 0, t0 = performance.now();
+function hexA(h, a) { const n = parseInt(h.slice(1),16); return `rgba(${n>>16},${(n>>8)&255},${n&255},${a})`; }
+function frame(now) {
+  const W = cv.width = innerWidth * devicePixelRatio, H = cv.height = innerHeight * devicePixelRatio;
+  const st = S ? S.status : "sleeping", col = COLORS[st] || COLORS.sleeping;
+  smooth += ((S ? level : 0) - smooth) * 0.25;
+  const t = (now - t0) / 1000, r0 = Math.min(W, H) * (S && S.view !== "orb" ? 0.06 : 0.17);
+  const x = S && S.view !== "orb" ? W - r0 * 2.2 : W/2, y = S && S.view !== "orb" ? H - r0 * 2.4 : H/2;
+  const breathe = st === "sleeping" ? 0.03*Math.sin(t*1.2) : 0.05*Math.sin(t*2.4);
+  const r = r0 * (1 + breathe + smooth * 0.55);
+  const g = cx.createRadialGradient(x, y, r*0.1, x, y, r*2.4);
+  g.addColorStop(0, hexA(col, st === "sleeping" ? .35 : .85)); g.addColorStop(.35, hexA(col, .28)); g.addColorStop(1, hexA(col, 0));
+  cx.fillStyle = g; cx.beginPath(); cx.arc(x, y, r*2.4, 0, Math.PI*2); cx.fill();
+  cx.lineWidth = 2 * devicePixelRatio;
+  for (let i = 0; i < 3; i++) {
+    cx.strokeStyle = hexA(col, st === "sleeping" ? .15 : .45 - i*.1);
+    cx.beginPath();
+    for (let a = 0; a <= Math.PI*2 + .01; a += Math.PI/90) {
+      const wob = st === "thinking" ? Math.sin(a*3 + t*4 + i) * .06 : Math.sin(a*6 + t*(2+i)) * (.02 + smooth*.12);
+      const rr = r * (1 + i*.12 + wob);
+      const px = x + Math.cos(a)*rr, py = y + Math.sin(a)*rr;
+      a === 0 ? cx.moveTo(px, py) : cx.lineTo(px, py);
+    }
+    cx.stroke();
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- keys (a presentation clicker sends PgUp/PgDn/B) */
+addEventListener("keydown", e => {
+  if (!$("type").hidden) {
+    if (e.key === "Enter") { const v = $("typeIn").value.trim(); if (v) control("command", {text: v}); $("type").hidden = true; }
+    if (e.key === "Escape") $("type").hidden = true;
+    return;
+  }
+  if (!$("help").hidden) { $("help").hidden = true; return; }
+  const k = e.key;
+  if (k === " ") { e.preventDefault(); control("wake", {greet: false}); }
+  else if (k === "Escape") control("stop");
+  else if (k === "t" || k === "T") { e.preventDefault(); $("type").hidden = false; $("typeIn").value = ""; $("typeIn").focus(); }
+  else if (k === "s" || k === "S") control("toggle_slides");
+  else if (k === "ArrowRight" || k === "PageDown") control("next");
+  else if (k === "ArrowLeft" || k === "PageUp") control("previous");
+  else if (k === "a" || k === "A") control("question");
+  else if ((k === "r" || k === "R") && S && S.view === "slides") control("deck", {cmd: "reveal"});
+  else if ((k === "b" || k === "B" || k === ".") && S) control("deck", {cmd: S.deck_cmd && S.deck_cmd.action === "blackout" ? "unblackout" : "blackout"});
+  else if ((k === "o" || k === "O") && S && S.view === "slides") control("deck", {cmd: "overview"});
+  else if (k === "h" || k === "H") control("home");
+  else if (k === "l" || k === "L") $("log").hidden = !$("log").hidden;
+  else if (k === "n" || k === "N" || k === "F5") { e.preventDefault(); control("nova"); }   // the Nova switch (F5 = clicker play button)
+  else if (k === "q" || k === "Q") control("qr");
+  else if (k === "m" || k === "M") control("mic");                       // microphone on / off
+  else if (k === "w" || k === "W") control("cards");                    // career card wall: open / close                      // auto -> big -> small -> hidden
+  else if (k === "f" || k === "F") { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(()=>{}); }
+  else if (k === "p" || k === "P") control("personal");
+  else if (k === "d" || k === "D") window.open(`/desk?k=${K}`, "_blank");
+  else if (k === "?") $("help").hidden = false;
+});
+$("warn").onclick = () => control("dismiss_warning");
+addEventListener("message", e => {
+  if (e.data && e.data.deckReady) { lastSlide = -1; lastAsk = ""; }               // also resend the QR address                                  // deck (re)loaded: resend the slide
+  if (e.data && typeof e.data.deckSlide === "number") {                            // the deck moved itself: tell Nova
+    lastSlide = e.data.deckSlide; control("deck_at", {value: e.data.deckSlide});
+  }
+});
+poll();
+</script>
+</body>
+</html>

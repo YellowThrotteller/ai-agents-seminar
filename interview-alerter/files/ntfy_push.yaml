@@ -1,0 +1,76 @@
+openapi: 3.0.1
+info:
+  title: ntfy Interview Push
+  description: Send a short push notification to the student's phone through the free ntfy app (Android and iOS), no account needed.
+  version: 1.0.0
+servers:
+- url: https://ntfy.sh
+paths:
+  /:
+    post:
+      summary: Send one push notification
+      description: >-
+        Optional second alert. Call once for each real interview mail, right after telegram_sendMessage.
+        topic is a fixed value set by the student; never change or invent it. Keep message under 300 characters.
+      operationId: ntfy_push
+      security:
+      - noAuth: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: true
+              required:
+              - topic
+              - title
+              - message
+              properties:
+                topic:
+                  type: string
+                  description: The student's private ntfy topic name. Fixed value set in Tool Param Mapping.
+                  example: ia-student-7f3k9q2x
+                title:
+                  type: string
+                  description: Short title, for example "Interview - Acme, Data Analyst".
+                message:
+                  type: string
+                  description: 'One or two lines: round, date and time, mode. Example "Technical round 1, Thu 19 Dec 11:00 AM, Google Meet".'
+                priority:
+                  type: integer
+                  description: 4 (high) for interviews within 48 hours, otherwise 3 (default).
+                  example: 4
+                tags:
+                  type: array
+                  description: Emoji tags, use ["briefcase"].
+                  items:
+                    type: string
+                click:
+                  type: string
+                  description: Link opened when the notification is tapped, the interview or test link if there is one. Leave empty if none; never invent a link.
+            x-zia-agent-param-type: model
+      responses:
+        '200':
+          description: Published.
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    description: Message id.
+                  topic:
+                    type: string
+                    description: Topic it was sent to.
+              example:
+                id: hwQ2YpKdmg
+                topic: ia-student-7f3k9q2x
+components:
+  securitySchemes:
+    noAuth:
+      type: apiKey
+      in: query
+      name: unused_no_auth
+      description: ntfy.sh public topics need no authentication. If Agent Studio asks for a connection, choose No authentication.

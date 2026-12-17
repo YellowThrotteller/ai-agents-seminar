@@ -1,0 +1,125 @@
+# Nova's knowledge library: open-source material on AI agents, basic to advanced.
+# Each source: a public GitHub repo, which folders to read, and the name Nova says when it cites it.
+# Add a source, then run:  .venv/bin/python kb/build_kb.py
+
+[[source]]
+name = "Microsoft's AI Agents for Beginners course"
+repo = "microsoft/ai-agents-for-beginners"
+dir = "microsoft_ai-agents-for-beginners"
+include = '^\d\d-[^/]+/.*\.md$'
+level = "beginner"
+
+[[source]]
+name = "Hugging Face's Agents Course"
+repo = "huggingface/agents-course"
+dir = "huggingface_agents-course"
+include = '^units/en/.*\.mdx?$'
+level = "beginner to intermediate"
+
+[[source]]
+name = "the Prompt Engineering Guide"
+repo = "dair-ai/Prompt-Engineering-Guide"
+dir = "dair-ai_Prompt-Engineering-Guide"
+include = '^pages/(techniques|introduction|applications|agents|research|guides)/.*\.en\.mdx$|^pages/[^/]+\.en\.mdx$'
+level = "beginner to advanced"
+
+[[source]]
+name = "the Model Context Protocol documentation"
+repo = "modelcontextprotocol/modelcontextprotocol"
+dir = "modelcontextprotocol_modelcontextprotocol"
+include = '^docs/(docs|specification/(latest|2025-\d\d-\d\d))/.*\.mdx?$'
+level = "intermediate to advanced"
+
+[[source]]
+name = "the LangGraph documentation"
+repo = "langchain-ai/docs"
+dir = "langchain-ai__docs"
+include = '^src/oss/(langgraph|concepts|langchain|deepagents)/.*\.mdx?$'
+level = "intermediate to advanced"
+
+[[source]]
+name = "the CrewAI documentation"
+repo = "crewAIInc/crewAI"
+dir = "crewAIInc_crewAI"
+include = '^docs/edge/en/.*\.mdx?$'
+level = "intermediate"
+
+[[source]]
+name = "the AutoGen documentation"
+repo = "microsoft/autogen"
+dir = "microsoft_autogen"
+include = '^python/docs/src/user-guide/(core-user-guide|agentchat-user-guide)/.*\.(md|ipynb)$'
+level = "intermediate to advanced"
+
+[[source]]
+name = "the OpenAI Agents SDK documentation"
+repo = "openai/openai-agents-python"
+dir = "openai_openai-agents-python"
+include = '^docs/(?!ref/|zh/|ko/|ja/).*\.md$'
+level = "intermediate"
+
+[[source]]
+name = "the smolagents documentation"
+repo = "huggingface/smolagents"
+dir = "huggingface_smolagents"
+include = '^docs/source/en/.*\.mdx?$'
+level = "intermediate"
+
+[[source]]
+name = "Google's Agent Development Kit documentation"
+repo = "google/adk-docs"
+dir = "google_adk-docs"
+include = '^docs/(?!integrations/).*\.md$'
+level = "intermediate to advanced"
+
+[[source]]
+name = "the PydanticAI documentation"
+repo = "pydantic/pydantic-ai"
+dir = "pydantic_pydantic-ai"
+include = '^docs/(?!api/|harness/).*\.md$'
+level = "intermediate"
+
+[[source]]
+name = "the LlamaIndex guide"
+repo = "run-llama/llama_index"
+dir = "run-llama_llama_index"
+include = '^docs/src/content/docs/framework/understanding/.*\.mdx?$'
+level = "intermediate"
+
+[[source]]
+name = "Anthropic's agent patterns cookbook"
+repo = "anthropics/anthropic-cookbook"
+dir = "anthropics_anthropic-cookbook"
+include = '^patterns/agents/.*\.(md|ipynb)$'
+level = "advanced"
+
+# Landmark research papers (abstracts from arXiv). Format: "arXiv id | short title Nova uses"
+[papers]
+list = [
+  "2201.11903 | Chain-of-Thought Prompting",
+  "2203.11171 | Self-Consistency",
+  "2005.11401 | Retrieval-Augmented Generation (RAG)",
+  "2210.03629 | ReAct: reasoning and acting",
+  "2302.04761 | Toolformer",
+  "2303.11366 | Reflexion",
+  "2303.17651 | Self-Refine",
+  "2303.17580 | HuggingGPT",
+  "2303.17760 | CAMEL role-playing agents",
+  "2304.03442 | Generative Agents",
+  "2305.10601 | Tree of Thoughts",
+  "2305.16291 | Voyager",
+  "2305.15334 | Gorilla: tool-calling LLM",
+  "2305.04091 | Plan-and-Solve prompting",
+  "2307.16789 | ToolLLM",
+  "2307.07924 | ChatDev",
+  "2307.13854 | WebArena",
+  "2308.03688 | AgentBench",
+  "2308.08155 | AutoGen",
+  "2308.00352 | MetaGPT",
+  "2308.11432 | Survey on LLM-based autonomous agents",
+  "2309.07864 | Rise and Potential of LLM Based Agents survey",
+  "2310.08560 | MemGPT",
+  "2404.07972 | OSWorld",
+  "2405.15793 | SWE-agent",
+  "2406.12045 | tau-bench",
+]
